@@ -1,6 +1,6 @@
 # Release Notes
 ## 22nd December 2025
-1. Created Base repository
+1. Created Base repository.
 
 
 # Known Issues
