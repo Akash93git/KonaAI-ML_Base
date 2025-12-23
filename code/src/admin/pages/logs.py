@@ -120,15 +120,16 @@ async def view_logs(
 
         # IO-bound: filter logs by date range
         def get_log_files():
-            log_files_list = glob.glob(os.path.join(Setup().log_path, "*.json"))
+            log_files_list = glob.glob(os.path.join(Setup().log_path, "*"))
             log_files_list = [
                 i
                 for i in log_files_list
                 if start_date
-                <= datetime.fromtimestamp(os.path.getctime(i)).date()
+                <= datetime.fromtimestamp(os.path.getmtime(i)).date()
                 <= end_date
             ]
-            log_files_list.sort(key=os.path.getctime, reverse=True)
+            log_files_list.sort(key=os.path.getmtime, reverse=True)
+            Status.WARNING("Found {} logs".format(len(log_files_list)))
             return log_files_list
 
         log_files_list = await run.io_bound(get_log_files)
@@ -142,7 +143,7 @@ async def view_logs(
                 return
             for log_file in log_files_list:
                 long_dt_format = datetime.fromtimestamp(
-                    os.path.getctime(log_file)
+                    os.path.getmtime(log_file)
                 ).strftime("%A, %d %B %Y")
                 with (
                     ui.expansion(f"Log for {long_dt_format}", value=False)
