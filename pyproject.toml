@@ -1,9 +1,10 @@
 [project]
-name = "Intelligence_Server"
+name = "intelligence-base"
 version = "4.0.0"
-description = "KonaAI Intelligence Server"
+description = "KonaAI Intelligence Base"
 readme = "README.md"
 requires-python = "==3.12.*"
+
 dependencies = [
     "azure-identity==1.25.1",
     "azure-keyvault-keys==4.11.0",
@@ -28,9 +29,15 @@ dependencies = [
     "xlsxwriter==3.2.9",
 ]
 
+# --------------------------------------------------
+# uv external sources
+# --------------------------------------------------
 [tool.uv.sources]
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
 
+# --------------------------------------------------
+# Development dependencies
+# --------------------------------------------------
 [dependency-groups]
 dev = [
     "faker==37.12.0",
@@ -49,21 +56,23 @@ dev = [
     "viztracer==1.1.0",
 ]
 
+# --------------------------------------------------
+# Pytest configuration
+# --------------------------------------------------
 [tool.pytest.ini_options]
 python_files = ["test_*.py", "*_test.py"]
 testpaths = ["tests/"]
-addopts = "-s -rf --cov=code --cov-report=html:./build/coverage --html=./build/pytest_report.html --self-contained-html"
+addopts = "-s -rf --cov=intelligence_base --cov-report=html:./build/coverage --html=./build/pytest_report.html --self-contained-html"
 log_cli = false
 log_cli_level = 1
 log_cli_format = "%(asctime)s [%(levelname)8s] %(message)s (%(filename)s:%(lineno)s)"
 log_cli_date_format = "%Y-%m-%d %H:%M:%S"
-filterwarnings = [
-    "ignore::UserWarning"
-]
-markers = [
-    "slow: mark slow tests",
-]
+filterwarnings = ["ignore::UserWarning"]
+markers = ["slow: mark slow tests"]
 
+# --------------------------------------------------
+# Ruff / isort
+# --------------------------------------------------
 [tool.ruff.lint.isort]
 order-by-type = true
 force-sort-within-sections = true
@@ -72,15 +81,24 @@ combine-as-imports = true
 lines-after-imports = 1
 relative-imports-order = "closest-to-furthest"
 
-[tool.uv]
-package = false
-
+# --------------------------------------------------
+# Build system
+# --------------------------------------------------
 [build-system]
-requires = ["setuptools>=42", "wheel", "setuptools_scm[toml]>=3.4"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
+# --------------------------------------------------
+# Setuptools: src layout
+# --------------------------------------------------
 [tool.setuptools]
-packages = ["code"]
+package-dir = {"" = "src"}
 
-[tool.setuptools_scm]
-local_scheme = "no-local-version"
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# --------------------------------------------------
+# IMPORTANT: include packaged assets
+# --------------------------------------------------
+[tool.setuptools.package-data]
+intelligence_base = ["assets/**"]

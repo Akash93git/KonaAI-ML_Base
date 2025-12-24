@@ -37,6 +37,7 @@ repos:
     rev: v3.16.0
     hooks:
     -   id: reorder-python-imports
+        args: ["--application-directories=.:src"]
 -   repo: https://github.com/asottile/pyupgrade
     rev: v3.21.2
     hooks:

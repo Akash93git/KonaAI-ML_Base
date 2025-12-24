@@ -7,10 +7,11 @@ import warnings
 
 import pytest
 from fastapi.testclient import TestClient
-from src.utils.auth import generate_token
-from src.utils.global_config import GlobalSettings
-from src.utils.status import Status
-from src.webserver import app as webapp
+
+from src.intelligence_base.utils.auth import generate_token
+from src.intelligence_base.utils.global_config import GlobalSettings
+from src.intelligence_base.utils.status import Status
+from src.intelligence_base.webserver import app as webapp
 
 # ignore warnings
 warnings.filterwarnings("ignore")
