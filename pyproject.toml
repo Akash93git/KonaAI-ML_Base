@@ -1,5 +1,5 @@
 [project]
-name = "intelligence-base"
+name = "intelligence_base"
 version = "4.0.0"
 description = "KonaAI Intelligence Base"
 readme = "README.md"
