@@ -870,9 +870,9 @@ wheels = [
 ]
 
 [[package]]
-name = "intelligence-server"
+name = "intelligence-base"
 version = "4.0.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "azure-identity" },
     { name = "azure-keyvault-keys" },
