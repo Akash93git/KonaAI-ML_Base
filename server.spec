@@ -138,7 +138,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='KonaAI Intelligence Server',
+    name='KonaAI intelligence_base',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

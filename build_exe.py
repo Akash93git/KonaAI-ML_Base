@@ -19,8 +19,8 @@ if str(code_dir) not in sys.path:
     sys.path.insert(0, str(code_dir))
 
 
-from code.src.utils.conf import config as project_config  # noqa
-from code.src.utils.conf import config_file_path  # noqa
+from src.intelligence_base.utils.conf import config as project_config  # noqa
+from src.intelligence_base.utils.conf import config_file_path  # noqa
 from PyInstaller.__main__ import run as pyinstaller_run  # noqa
 
 
@@ -37,12 +37,12 @@ def main():
     """
     # Update the project version in the config file
     if project_version := get_version():
-        print(f"Building Intelligence Server version: {project_version}")
+        print(f"Building intelligence_base version: {project_version}")
         if not set_version(project_version):
             print("Failed to set version in config file.")
             sys.exit(1)
     else:
-        print("Building Intelligence Server, version information not found.")
+        print("Building intelligence_base, version information not found.")
         sys.exit(1)
 
     spec_file = Path(Path(__file__).parent, "server.spec").resolve()
