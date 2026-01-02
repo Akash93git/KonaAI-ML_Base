@@ -1,0 +1,8 @@
+config = {
+    "LOG_CLEANUP_DAYS" : {
+        "DURATION" : 30
+    },
+    "TEMP_CLEANUP_DAYS" : {
+        "DURATION" : 30
+    }   
+}

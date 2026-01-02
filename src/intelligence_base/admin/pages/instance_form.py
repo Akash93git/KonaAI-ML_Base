@@ -234,7 +234,7 @@ def download_client_master(db: SQLDatabaseManager) -> Optional[pd.DataFrame]:
         if not db.is_db_connected:
             raise ConnectionError("Database connection failed.")
 
-        query = config.get("SPT_MASTER", "instance_query")
+        query = config["SPT_MASTER"]["instance_query"]
         ddf = db.download_table_or_query(query=query)
         if ddf is None or len(ddf) == 0:
             raise ConnectionError(

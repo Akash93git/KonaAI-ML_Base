@@ -1,0 +1,8 @@
+config = {
+    "feature_mappings": {
+        "file_name": "ml_feature_mapping.json"
+    },
+    "weighted_score": {
+        "Patterns_table": "Model.patterns"
+    }
+}

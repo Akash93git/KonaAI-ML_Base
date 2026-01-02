@@ -16,16 +16,17 @@ from cryptography.fernet import Fernet
 from platformdirs import PlatformDirs
 
 from intelligence_base.utils.status import Status
+from intelligence_base.utils.constants import config
 
 
 # ---------------------------------------------------------
 # Config loading
 # ---------------------------------------------------------
 
-config_file_path = os.path.join(os.path.dirname(__file__), "config.ini")
-config = configparser.ConfigParser()
-config.optionxform = str
-config.read(config_file_path, encoding="utf-8")
+# config_file_path = os.path.join(os.path.dirname(__file__), "config.ini")
+# config = configparser.ConfigParser()
+# config.optionxform = str
+# config.read(config_file_path, encoding="utf-8")
 
 ENVIRONMENT_VAR_NAME = "INTELLIGENCE_PATH"
 
@@ -50,9 +51,9 @@ class Setup:
 
     def __init__(
         self,
-        db_folder=config.get("ASSETS", "DB_FOLDER"),
-        log_folder=config.get("ASSETS", "LOG_FOLDER"),
-        temp_folder=config.get("ASSETS", "TEMP_FOLDER"),
+        db_folder=config["ASSETS"]["DB_FOLDER"],
+        log_folder=config["ASSETS"]["LOG_FOLDER"],
+        temp_folder=config["ASSETS"]["TEMP_FOLDER"],
     ) -> None:
         """Constructor"""
 
@@ -122,16 +123,11 @@ class Setup:
     def global_constants(self) -> Dict:
         """Return global configuration as dict."""
         try:
-            config_dict = {}
-            for section in config.sections():
-                config_dict[section] = {
-                    option: config.get(section, option)
-                    for option in config.options(section)
-                }
-            return config_dict
+            return config
         except Exception as _e:
             Status.FAILED("Error while loading global config", error=str(_e))
             return {}
+
 
     # -----------------------------------------------------
     # Encryption helpers
@@ -140,7 +136,7 @@ class Setup:
     def _encryption_key(self) -> bytes:
         encryption_key_file = os.path.join(
             self.db_path,
-            config.get("SETTINGS_ENCRYPTION", "FILE_NAME"),
+            config["SETTINGS_ENCRYPTION"]["FILE_NAME"],
         )
 
         if os.path.exists(encryption_key_file):
