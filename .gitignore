@@ -154,3 +154,8 @@ code/src/sql_agent/checkpoints/checkpoint-8/trainer_state.json
 code/src/sql_agent/checkpoints/checkpoint-8/training_args.bin
 code/src/sql_agent/checkpoints/checkpoint-8/vocab.txt
 code/src/sql_agent/checkpoints/checkpoint-8/1_Pooling/config.json
+
+# packaging artifacts
+*.egg-info/
+dist/
+build/
