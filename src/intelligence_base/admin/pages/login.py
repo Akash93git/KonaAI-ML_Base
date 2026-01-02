@@ -20,7 +20,7 @@ def authenticate(user_name, password):
     """
 
     # ✅ CORRECT: use importlib.resources-compatible path
-    yaml_path = Setup().assets_path.joinpath(config.get("settings", "CREDS_FILE"))
+    yaml_path = Setup().assets_path.joinpath(config["settings"]["CREDS_FILE"])
 
     with yaml_path.open(encoding="utf-8") as file:
         yml = yaml.load(file, Loader=yaml.SafeLoader)

@@ -48,7 +48,7 @@ def frame(navtitle: str):
     with ui.footer().classes("w-full p-1 bg-primary text-white text-center"):
         with ui.row(align_items="stretch").classes("w-full"):
             # show the version info
-            ui.label(f"Version: {config.get('PROJECT_INFO', 'VERSION')}").classes(
+            ui.label(f"Version: {config['PROJECT_INFO']['VERSION']}").classes(
                 "text-sm"
             )
 

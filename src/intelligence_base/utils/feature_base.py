@@ -51,7 +51,7 @@ class BaseFeature(TransformerMixin):
 
     # class level objects
     _global_constants = Setup().global_constants
-    index: str = config.get("DATA", "INDEX")
+    index: str = config["DATA"]["INDEX"]
     _db: SQLDatabaseManager = SQLDatabaseManager()
     _is_enabled: Optional[bool] = None
     _filters: Optional[List[str]] = None
