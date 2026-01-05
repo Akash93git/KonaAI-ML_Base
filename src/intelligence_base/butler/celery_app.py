@@ -62,7 +62,7 @@ def create_celery_app() -> Optional[Celery]:
         # Configure beat schedule
         celery_instance.conf.beat_schedule = {
             "Model Monitoring": {
-                "task": "intelligence_base.automl.tasks.model_monitoring",  # Use string reference instead of function
+                "task": "automl.tasks.model_monitoring",  # Use string reference instead of function
                 # run every 15 days
                 "schedule": crontab(minute=0, hour=0, day_of_month="*/15"),
             }
@@ -75,9 +75,9 @@ def create_celery_app() -> Optional[Celery]:
 
         # import tasks
         celery_instance.conf.imports = [
-            "intelligence_base.automl.tasks",
+            "automl.tasks",
         ]
-        celery_instance.autodiscover_tasks()
+        celery_instance.autodiscover_tasks(packages=["automl"])
 
         return celery_instance
 
