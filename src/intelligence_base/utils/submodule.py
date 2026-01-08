@@ -268,7 +268,7 @@ class Submodule(BaseModel):
             return None
 
         # check if configuration is present
-        file_path = self.__get_file_path()
+        file_path = self.__get_file_path(instance_id)
         if not os.path.exists(file_path):
             return None
 
@@ -370,11 +370,11 @@ class Submodule(BaseModel):
             )
             return None
 
-    def __get_file_path(self) -> str:
+    def __get_file_path(self, instance_id: str) -> str:
         """This function is used to get the file path"""
         sub_file_name = Setup().global_constants.get("SUBMODULE", {}).get("FILE_NAME")
 
-        return os.path.join(Setup().db_path, self.instance_id, sub_file_name)
+        return os.path.join(Setup().db_path, instance_id, sub_file_name)
 
     def __configuration_present(self) -> Tuple[bool, Dict]:
         """This function is used to check if the configuration is present for given submodule
