@@ -52,32 +52,32 @@ class Submodule(BaseModel):
         description="The instance ID to be used for training the model",
     )
 
-    def __init__(
-        self, module: str = None, submodule: str = None, instance_id: str = None, **data
-    ) -> None:
-        """This function is used to initialize the class"""
+    # def __init__(
+    #     self, module: str = None, submodule: str = None, instance_id: str = None, **data
+    # ) -> None:
+    #     """This function is used to initialize the class"""
 
-        if data:
-            super().__init__(**data)
-            return
+    #     if data:
+    #         super().__init__(**data)
+    #         return
 
-        if any([module, submodule, instance_id]) is None:
-            return
+    #     if any([module, submodule, instance_id]) is None:
+    #         return
 
-        if data_dict := self.load_configuration(module, submodule, instance_id):
-            data = data_dict
+    #     if data_dict := self.load_configuration(module, submodule, instance_id):
+    #         data = data_dict
 
-        if not data:
-            data = {
-                "module": module,
-                "submodule": submodule,
-                "instance_id": instance_id,
-            }
+    #     if not data:
+    #         data = {
+    #             "module": module,
+    #             "submodule": submodule,
+    #             "instance_id": instance_id,
+    #         }
 
-        # initialize the base model
-        super().__init__(
-            **data,
-        )
+    #     # initialize the base model
+    #     super().__init__(
+    #         **data,
+    #     )
 
     def get_module_id(self) -> Optional[str]:
         """This function is used to get the module id"""
