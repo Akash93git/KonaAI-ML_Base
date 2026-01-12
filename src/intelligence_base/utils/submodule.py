@@ -52,32 +52,46 @@ class Submodule(BaseModel):
         description="The instance ID to be used for training the model",
     )
 
-    def __init__(
-        self, module: str = None, submodule: str = None, instance_id: str = None, **data
-    ) -> None:
-        """This function is used to initialize the class"""
+    # def __init__(
+    #     self, module: str = None, submodule: str = None, instance_id: str = None, **data
+    # ) -> None:
+    #     """This function is used to initialize the class"""
 
+    #     if data:
+    #         super().__init__(**data)
+    #         return
+
+    #     if any([module, submodule, instance_id]) is None:
+    #         return
+
+    #     if data_dict := self.load_configuration(module, submodule, instance_id):
+    #         data = data_dict
+
+    #     if not data:
+    #         data = {
+    #             "module": module,
+    #             "submodule": submodule,
+    #             "instance_id": instance_id,
+    #         }
+
+    #     # initialize the base model
+    #     super().__init__(
+    #         **data,
+    #     )
+    
+    @classmethod
+    def create(cls, module: str, submodule: str, instance_id: str) -> "Submodule":
+        obj = cls(module=module, submodule=submodule, instance_id=instance_id)
+
+        data = obj.load_configuration(module, submodule, instance_id)
         if data:
-            super().__init__(**data)
-            return
+            return cls(**data)
 
-        if any([module, submodule, instance_id]) is None:
-            return
-
-        if data_dict := self.load_configuration(module, submodule, instance_id):
-            data = data_dict
-
-        if not data:
-            data = {
-                "module": module,
-                "submodule": submodule,
-                "instance_id": instance_id,
-            }
-
-        # initialize the base model
-        super().__init__(
-            **data,
-        )
+        return obj
+    
+    def __get_file_path(self) -> str:
+        sub_file_name = Setup().global_constants.get("SUBMODULE", {}).get("FILE_NAME")
+        return os.path.join(Setup().db_path, self.instance_id, sub_file_name)
 
     def get_module_id(self) -> Optional[str]:
         """This function is used to get the module id"""
@@ -268,7 +282,7 @@ class Submodule(BaseModel):
             return None
 
         # check if configuration is present
-        file_path = self.__get_file_path(instance_id)
+        file_path = self.__get_file_path()
         if not os.path.exists(file_path):
             return None
 
@@ -370,17 +384,12 @@ class Submodule(BaseModel):
             )
             return None
 
-    def __get_file_path(self, instance_id: str) -> str:
-        """This function is used to get the file path"""
-        sub_file_name = Setup().global_constants.get("SUBMODULE", {}).get("FILE_NAME")
-
-        return os.path.join(Setup().db_path, instance_id, sub_file_name)
-
-    def __configuration_present(self) -> Tuple[bool, Dict]:
+    def __configuration_present(self) -> Tuple[bool, Optional[Dict]]:
         """This function is used to check if the configuration is present for given submodule
 
         Returns:
-            Tuple[bool, Dict]: Returns whether the configuration is present and the configuration data
+            bool: True if the configuration is present, False otherwise.
+            Optional[Dict]: The configuration data if present, None otherwise.
         """
         file_path = self.__get_file_path()
         if not os.path.exists(file_path):
@@ -397,7 +406,7 @@ class Submodule(BaseModel):
                         instance_id=self.instance_id,
                     )
 
-            return False, self
+            return False, None
 
         data = []
         with open(file_path, encoding="utf-8") as file:
@@ -419,7 +428,7 @@ class Submodule(BaseModel):
             if x["module"] == self.module and x["submodule"] == self.submodule
         ]
 
-        return len(submodule_data) > 0, submodule_data[0] if submodule_data else self
+        return len(submodule_data) > 0, submodule_data[0] if submodule_data else None
 
     def save_configuration(self):
         """
