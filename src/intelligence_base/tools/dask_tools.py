@@ -639,22 +639,26 @@ def shuffle_and_transform(  # pylint: disable=too-many-positional-arguments
 def validate_column(column_name: str, df: dd.DataFrame) -> Union[str, None]:
     """
     Validates if a given column name exists in the Dask DataFrame, either as an index or a column.
-    Args:
-    ----
-        column_name (str): The name of the column to validate.
-        df (dd.DataFrame): The Dask DataFrame in which to validate the column name.
-
-    Returns:
-        Union[str, None]: The actual column name if it exists in the DataFrame, either as an index or a column,
-                          otherwise None.
     """
-    if df.index.name and column_name.lower() == df.index.name.lower():
+
+    # 🔧 Minimal safety fix: normalize column_name to string
+    if isinstance(column_name, dict):
+        # take first key if dict is passed accidentally
+        column_name = next(iter(column_name.keys()), None)
+
+    if not isinstance(column_name, str):
+        return None
+
+    column_name = column_name.lower()
+
+    if df.index.name and column_name == df.index.name.lower():
         return df.index.name
 
-    if match_cols := [col for col in df.columns if column_name.lower() == col.lower()]:
+    if match_cols := [col for col in df.columns if column_name == col.lower()]:
         return match_cols[0]
 
     return None
+
 
 
 def filter_by_substring(
