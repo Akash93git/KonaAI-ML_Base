@@ -28,7 +28,6 @@ from intelligence_base.utils.status import Status
 ArrayLike = TypeVar("ArrayLike", Array, np.ndarray)
 SeriesType = Union[dd.Series, Series]
 
-
 def repartition_data(_df: dd.DataFrame, verbose=False) -> dd.DataFrame:
     """
     Repartitions a Dask DataFrame based on available memory to optimize processing.
@@ -639,26 +638,22 @@ def shuffle_and_transform(  # pylint: disable=too-many-positional-arguments
 def validate_column(column_name: str, df: dd.DataFrame) -> Union[str, None]:
     """
     Validates if a given column name exists in the Dask DataFrame, either as an index or a column.
+    Args:
+    ----
+        column_name (str): The name of the column to validate.
+        df (dd.DataFrame): The Dask DataFrame in which to validate the column name.
+
+    Returns:
+        Union[str, None]: The actual column name if it exists in the DataFrame, either as an index or a column,
+                          otherwise None.
     """
-
-    # 🔧 Minimal safety fix: normalize column_name to string
-    if isinstance(column_name, dict):
-        # take first key if dict is passed accidentally
-        column_name = next(iter(column_name.keys()), None)
-
-    if not isinstance(column_name, str):
-        return None
-
-    column_name = column_name.lower()
-
-    if df.index.name and column_name == df.index.name.lower():
+    if df.index.name and column_name.lower() == df.index.name.lower():
         return df.index.name
 
-    if match_cols := [col for col in df.columns if column_name == col.lower()]:
+    if match_cols := [col for col in df.columns if column_name.lower() == col.lower()]:
         return match_cols[0]
 
     return None
-
 
 
 def filter_by_substring(
@@ -695,3 +690,66 @@ def filter_by_substring(
     final_mask = reduce(operator.or_, masks)
     filtered_ddf = ddf[final_mask]
     return compute(filtered_ddf)
+
+
+def retain_top_percent(
+    dff: dd.DataFrame, percent: float, value_col: str
+) -> dd.DataFrame:
+    """
+    Retains only the top specified percentage of records in a Dask DataFrame based on a given value column.
+    Args:
+    ----
+        dff (dd.DataFrame): The Dask DataFrame to filter.
+        percent (float): The percentage of top records to retain (between 0 and 100).
+        value_col (str): The name of the column used to determine the top records.
+
+    Returns:
+        dd.DataFrame: A Dask DataFrame containing only the top specified percentage of records based on the value column.
+    """
+    Status.INFO(f"Retaining top {percent}% records based on column '{value_col}'")
+    total_records = len(dff.index)
+    top_n = int(total_records * (percent / 100))
+
+    if top_n == 0:
+        # If top_n is 0, set all values to 0
+        dff[value_col] = 0
+        return compute(dff)
+
+    # Get all unique values in the column, sorted descending
+    unique_values = dff[value_col].unique().compute()
+    unique_values = np.sort(unique_values)[::-1]  # Sort descending
+
+    # Remove zero and negative values from consideration
+    unique_values = unique_values[unique_values > 0]
+
+    if len(unique_values) == 0:
+        # No positive values, set all to 0
+        dff[value_col] = 0
+        return compute(dff)
+
+    # Iteratively find the threshold that keeps <= target percentage
+    thresh = None
+    for candidate_thresh in unique_values:
+        count_at_or_above = (dff[value_col] >= candidate_thresh).sum().compute()
+        actual_percent = (count_at_or_above / total_records) * 100
+
+        if actual_percent <= percent:
+            # This threshold keeps us at or below target percentage
+            thresh = candidate_thresh
+            break
+
+    if thresh is None:
+        # Even the highest value exceeds the percentage, set all to 0
+        dff[value_col] = 0
+    else:
+        # Apply the threshold
+        dff[value_col] = dff[value_col].mask(dff[value_col] < thresh, 0)
+
+    # show actual non zero percent
+    non_zero_count = (dff[value_col] > 0).sum().compute()
+    actual_percent = (non_zero_count / total_records) * 100 if total_records > 0 else 0
+    Status.INFO(
+        f"Retained {actual_percent:.2f}% records after applying threshold {thresh}"
+    )
+
+    return compute(dff)
