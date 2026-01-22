@@ -74,7 +74,7 @@ config = {
     },
 
     "DATA": {
-        "INDEX": "SPT_RowID"
+        "INDEX": "SPT_RowId"
     },
 
     "DATABASE": {
