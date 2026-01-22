@@ -192,7 +192,7 @@ class BaseFeature(TransformerMixin):
             f.strip()
             for f in self._global_constants.get("THRESHOLDS", {})
             .get("THRESHOLD_PARAM_FIELDS", "")
-            .split(",")
+            # .split(",")
         ]
         threshold_cols = [
             param_pattern.format(i=i, field=field)
