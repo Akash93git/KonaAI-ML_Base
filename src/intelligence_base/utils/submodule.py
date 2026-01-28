@@ -310,6 +310,41 @@ class Submodule(BaseModel):
                 instance_id=self.instance_id,
             )
             return None
+    
+    def get_entity_type(self) -> Optional[str]:
+        """
+        Retrieves the entity type from Model.Patterns table for the specified module and submodule.
+
+        Returns:
+            str: The entity type (e.g., 'Vendor', 'Employee', 'Customer'), or None if not found.
+        """
+        entity_column_query = f"""
+            SELECT DISTINCT RiskEntityColumn, RiskEntityType
+            FROM Model.Patterns
+            WHERE Module = '{self.module}'
+                AND SubModule = '{self.submodule}'
+        """
+
+        instance = GlobalSettings.instance_by_id(self.instance_id)
+        if not instance:
+            Status.NOT_FOUND("Instance not found", instance_id=self.instance_id)
+            return None
+
+        dff = instance.settings.projectdb.download_table_or_query(
+            query=entity_column_query
+        )
+        if dff is None or len(dff) == 0:
+            return None
+
+        entity_data = dff.compute()
+        if entity_data is None or len(entity_data.index) == 0:
+            return None
+
+        return (
+            entity_data["RiskEntityType"].values[0]
+            if "RiskEntityType" in entity_data.columns
+            else None
+        )
 
     def load_configuration(
         self, module: str, submodule: str, instance_id: str
