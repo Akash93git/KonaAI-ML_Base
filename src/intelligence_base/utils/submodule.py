@@ -273,6 +273,43 @@ class Submodule(BaseModel):
             .get("RISK_TRANSACTION_AMOUNT_COLUMN")
         )
         return udm_table[udm_table_column].values[0]
+    
+    def get_entity_column(self) -> Optional[str]:
+        """
+        Retrieves the entity column name from Model.Patterns table for the specified module and submodule.
+
+        This method:
+        1. Queries Model.Patterns table to get RiskEntityColumn
+        2. Returns the entity column name (e.g., 'VendorNumber', 'EmployeeID')
+        3. Strips brackets if present in the column name
+
+        Returns:
+        str: The entity column name (e.g., 'VendorNumber'), or None if not found.
+        """
+        entity_column_query = f"""
+        SELECT DISTINCT RiskEntityColumn, RiskEntityType
+        FROM Model.Patterns
+        WHERE Module = '{self.module}'
+            AND SubModule = '{self.submodule}'
+        """
+
+        # download data
+        instance = GlobalSettings.instance_by_id(self.instance_id)
+        if not instance:
+            Status.NOT_FOUND("Instance not found", instance_id=self.instance_id)
+            return None
+
+        dff = instance.settings.projectdb.download_table_or_query(
+            query=entity_column_query
+        )
+        if dff is None or len(dff) == 0:
+            Status.FAILED(
+                "Entity column not found in Model.Patterns",
+                module=self.module,
+                submodule=self.submodule,
+                instance_id=self.instance_id,
+            )
+            return None
 
     def load_configuration(
         self, module: str, submodule: str, instance_id: str
