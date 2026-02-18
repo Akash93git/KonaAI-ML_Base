@@ -342,6 +342,7 @@ def get_broker_url() -> str:
         Status.FAILED("Broker config missing")
         raise ValueError("Broker details are missing")
 
+    Status.INFO("Broker configuration validated", host=host, port=port, vhost=vhost, ssl=use_ssl)
     protocol = "amqps" if use_ssl else "amqp"
 
     uri = f"{protocol}://{uid}:{pwd}@{host}:{port}/{vhost}"
