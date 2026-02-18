@@ -91,6 +91,6 @@ def create_celery_app() -> Optional[Celery]:
 # Create the celery instance
 celery = create_celery_app() or Celery(__name__)
 # celery = create_celery_app()
-if celery is None:
-    Status.FAILED("Celery initialization failed — stopping worker")
-    raise RuntimeError("Celery initialization failed — stopping worker")
+# if celery is None:
+#     Status.FAILED("Celery initialization failed — stopping worker")
+#     raise RuntimeError("Celery initialization failed — stopping worker")
