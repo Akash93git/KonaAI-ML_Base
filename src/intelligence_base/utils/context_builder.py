@@ -34,7 +34,7 @@ class ContextQuestionBuilder:
     # ------------------------------------------------------------------
     # Submodule Question
     # ------------------------------------------------------------------
-    def build_submodule_question(module: str, instance_id: str) -> FollowUpQuestion:
+    def build_submodule_question(instance_id: str,module: str) -> FollowUpQuestion:
         """
         Create the submodule question for the selected module.
 
