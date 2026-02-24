@@ -1,12 +1,14 @@
 # # Copyright (C) KonaAI - All Rights Reserved
 """This module contains the status class"""
+
+import os
 from datetime import date
 from datetime import datetime
 from enum import Enum
 
 from pydantic import BaseModel
 
-from intelligence_base.utils.custom_logger import app_logger
+from intelligence_base.utils.logger_factory import LoggerFactory
 
 
 class StatusType(Enum):
@@ -64,6 +66,20 @@ class Status:
         kwargs (dict): Additional keyword arguments to be included in the status message.
     """
 
+    # Cached logger (one per service)
+    _logger = None
+
+    @classmethod
+    def _get_logger(cls):
+        """
+        Returns service-specific logger using SERVICE_NAME env variable.
+        Defaults to 'default' if not set.
+        """
+        if cls._logger is None:
+            service_name = os.getenv("SERVICE_NAME", "default").lower()
+            cls._logger = LoggerFactory.get_logger(service_name)
+        return cls._logger
+
     def __init__(self, status: StatusType, message: str, code: int, *args, **kwargs):
         self.status = status
         self.message = message
@@ -71,6 +87,7 @@ class Status:
         self.args = args
         self.kwargs = kwargs
 
+        # Format message
         if self.status in (
             StatusType.SUCCESS,
             StatusType.INFO,
@@ -89,44 +106,49 @@ class Status:
             for key, value in self.kwargs.items():
                 if key == "traceback":
                     continue
-                # add the key value pair to the message
-                self.__message += f" - {key.replace('_', ' ').title()}: {str(value)}"  # pylint: disable=unused-private-member
+                self.__message += (
+                    f" - {key.replace('_', ' ').title()}: {str(value)}"
+                )
+
+    @property
+    def formatted_message(self):
+        """Returns formatted message for logging"""
+        return self.__message
 
     @property
     def log_file_path(self) -> str:
         """Returns the log file path"""
-        return app_logger.log_file_path
+        return self._get_logger().log_file_path
 
     @classmethod
     def log_handlers(cls) -> list:
-        """Returns the log handler"""
-        return [
-            app_logger.file_handler,
-            app_logger.stream_handler,
-        ]
+        """Returns logger handlers"""
+        logger = cls._get_logger()
+        return [logger.file_handler, logger.stream_handler]
 
-    # define standard status codes
+    # -------------------------------
+    # Static Status Methods
+    # -------------------------------
+
     @staticmethod
     def SUCCESS(message: str, *args, **kwargs):
         """Success"""
-        s = Status(
-            StatusType.SUCCESS, message, StatusType.SUCCESS.value, *args, **kwargs
-        )
-        app_logger.success(s.__message)
+        s = Status(StatusType.SUCCESS, message, StatusType.SUCCESS.value, *args, **kwargs)
+        Status._get_logger().success(s.formatted_message)
         return s
 
     @staticmethod
     def FAILED(message: str, *args, traceback: bool = False, **kwargs):
         """Failed"""
         s = Status(StatusType.FAILED, message, StatusType.FAILED.value, *args, **kwargs)
-        app_logger.error(s.__message, traceback=traceback)
+        Status._get_logger().error(s.formatted_message, traceback=traceback)
         return s
 
     @staticmethod
     def INFO(message: str, *args, **kwargs):
         """Info"""
         s = Status(StatusType.INFO, message, StatusType.INFO.value, *args, **kwargs)
-        app_logger.info(s.__message)
+        Status._get_logger().info(s.formatted_message)
         return s
 
     @staticmethod
@@ -139,129 +161,87 @@ class Status:
             *args,
             **kwargs,
         )
-        app_logger.info(s.__message)
+        Status._get_logger().info(s.formatted_message)
         return s
 
     @staticmethod
     def NOT_FOUND(message: str, *args, **kwargs):
         """Not Found"""
-        s = Status(
-            StatusType.NOT_FOUND, message, StatusType.NOT_FOUND.value, *args, **kwargs
-        )
-        app_logger.warning(s.__message)
+        s = Status(StatusType.NOT_FOUND, message, StatusType.NOT_FOUND.value, *args, **kwargs)
+        Status._get_logger().warning(s.formatted_message)
         return s
 
     @staticmethod
     def WARNING(message: str, *args, **kwargs):
         """Warning"""
-        s = Status(
-            StatusType.WARNING, message, StatusType.WARNING.value, *args, **kwargs
-        )
-        app_logger.warning(s.__message)
+        s = Status(StatusType.WARNING, message, StatusType.WARNING.value, *args, **kwargs)
+        Status._get_logger().warning(s.formatted_message)
         return s
 
     @staticmethod
     def INVALID_INPUT(message: str, *args, **kwargs):
         """Invalid Input"""
-        s = Status(
-            StatusType.INVALID_INPUT,
-            message,
-            StatusType.INVALID_INPUT.value,
-            *args,
-            **kwargs,
-        )
-        app_logger.warning(s.__message)
+        s = Status(StatusType.INVALID_INPUT, message, StatusType.INVALID_INPUT.value, *args, **kwargs)
+        Status._get_logger().warning(s.formatted_message)
         return s
 
     @staticmethod
     def UNAUTHORIZED(message: str, *args, **kwargs):
         """Unauthorized"""
-        s = Status(
-            StatusType.UNAUTHORIZED,
-            message,
-            StatusType.UNAUTHORIZED.value,
-            *args,
-            **kwargs,
-        )
-        app_logger.warning(s.__message)
+        s = Status(StatusType.UNAUTHORIZED, message, StatusType.UNAUTHORIZED.value, *args, **kwargs)
+        Status._get_logger().warning(s.formatted_message)
         return s
 
     @staticmethod
     def FORBIDDEN(message: str, *args, **kwargs):
         """Forbidden"""
-        s = Status(
-            StatusType.FORBIDDEN, message, StatusType.FORBIDDEN.value, *args, **kwargs
-        )
-        app_logger.warning(s.__message)
+        s = Status(StatusType.FORBIDDEN, message, StatusType.FORBIDDEN.value, *args, **kwargs)
+        Status._get_logger().warning(s.formatted_message)
         return s
 
     @staticmethod
     def CONFLICT(message: str, *args, **kwargs):
         """Conflict"""
-        s = Status(
-            StatusType.CONFLICT, message, StatusType.CONFLICT.value, *args, **kwargs
-        )
-        app_logger.warning(s.__message)
+        s = Status(StatusType.CONFLICT, message, StatusType.CONFLICT.value, *args, **kwargs)
+        Status._get_logger().warning(s.formatted_message)
         return s
 
     @staticmethod
     def BAD_REQUEST(message: str, *args, **kwargs):
         """Bad Request"""
-        s = Status(
-            StatusType.BAD_REQUEST,
-            message,
-            StatusType.BAD_REQUEST.value,
-            *args,
-            **kwargs,
-        )
-        app_logger.warning(s.__message)
+        s = Status(StatusType.BAD_REQUEST, message, StatusType.BAD_REQUEST.value, *args, **kwargs)
+        Status._get_logger().warning(s.formatted_message)
         return s
 
     @staticmethod
     def NOT_IMPLEMENTED(message: str, *args, **kwargs):
         """Not Implemented"""
-        s = Status(
-            StatusType.NOT_IMPLEMENTED,
-            message,
-            StatusType.NOT_IMPLEMENTED.value,
-            *args,
-            **kwargs,
-        )
-        app_logger.warning(s.__message)
+        s = Status(StatusType.NOT_IMPLEMENTED, message, StatusType.NOT_IMPLEMENTED.value, *args, **kwargs)
+        Status._get_logger().warning(s.formatted_message)
         return s
 
     @staticmethod
     def SERVICE_UNAVAILABLE(message: str, *args, **kwargs):
         """Service Unavailable"""
-        s = Status(
-            StatusType.SERVICE_UNAVAILABLE,
-            message,
-            StatusType.SERVICE_UNAVAILABLE.value,
-            *args,
-            **kwargs,
-        )
-        app_logger.warning(s.__message)
+        s = Status(StatusType.SERVICE_UNAVAILABLE, message, StatusType.SERVICE_UNAVAILABLE.value, *args, **kwargs)
+        Status._get_logger().warning(s.formatted_message)
         return s
 
     @staticmethod
     def TROUBLESHOOT(message: str, *args, **kwargs):
         """Troubleshoot"""
-        s = Status(
-            StatusType.TROUBLESHOOT,
-            message,
-            StatusType.TROUBLESHOOT.value,
-            *args,
-            **kwargs,
-        )
-        app_logger.exception(s.__message)
+        s = Status(StatusType.TROUBLESHOOT, message, StatusType.TROUBLESHOOT.value, *args, **kwargs)
+        Status._get_logger().exception(s.formatted_message)
         return s
 
+    # -------------------------------
+    # Serialization
+    # -------------------------------
+
     def task_status(self):
-        """Returns the status in a dictionary format"""
         return self.to_dict()
 
-    def _serialize(self, value):  # pylint: disable=too-many-return-statements
-        """Serialize the value"""
+    def _serialize(self, value):
         if value is None:
             return None
         if isinstance(value, Enum):
@@ -276,13 +256,10 @@ class Status:
             return value.strftime("%A, %d %B %Y")
         if issubclass(type(value), BaseModel):
             return self._serialize(value.model_dump())
-
         return str(value)
 
     def to_dict(self):
-        """Returns the status in a dictionary format"""
         kwargs = self._serialize(self.kwargs)
-
         return {
             "status": self.status.value,
             "message": self.message,
@@ -291,5 +268,4 @@ class Status:
         }
 
     def __str__(self):
-        # convert dictionary to string
         return str(self.to_dict())
