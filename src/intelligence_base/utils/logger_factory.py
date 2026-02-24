@@ -4,6 +4,7 @@
 
 from intelligence_base.utils.custom_logger import CustomLogger
 
+
 class LoggerFactory:
     """Factory to create service-specific loggers"""
 
@@ -11,11 +12,12 @@ class LoggerFactory:
 
     @classmethod
     def get_logger(cls, service_name: str) -> CustomLogger:
-        """
-        Returns a singleton logger per service.
-        """
+        service_name = (service_name or "default").lower()
+
         if service_name not in cls._loggers:
             cls._loggers[service_name] = CustomLogger(
                 log_name=service_name
             )
+
         return cls._loggers[service_name]
+

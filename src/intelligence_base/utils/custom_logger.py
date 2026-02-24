@@ -182,6 +182,7 @@ class CustomLogger:
                 backupCount=90,
                 encoding="utf-8",
                 utc=True,
+                delay=True,
             )
             self.file_handler.setLevel(self.log_level)
             self.file_handler.setFormatter(JsonFormatter())
