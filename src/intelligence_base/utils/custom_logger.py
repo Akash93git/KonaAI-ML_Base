@@ -182,6 +182,7 @@ class CustomLogger:
                 backupCount=90,
                 encoding="utf-8",
                 utc=True,
+                delay=True,
             )
             self.file_handler.setLevel(self.log_level)
             self.file_handler.setFormatter(JsonFormatter())
@@ -326,6 +327,3 @@ class CustomLogger:
     def __exit__(self, exc_type, exc_val, exc_tb):
         """Context manager exit"""
         self.close()
-
-
-app_logger = CustomLogger(log_name="KonaAIML")
