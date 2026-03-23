@@ -102,7 +102,7 @@ class Metadata:
         )
 
         dff = self.instance.settings.masterdb.download_table_or_query(
-            query=modules_query
+            query=modules_query, as_pandas=True
         )
         if dff is None or len(dff.index) == 0:
             Status.FAILED(
@@ -112,7 +112,7 @@ class Metadata:
             )
             return None
 
-        return dff.compute()
+        return dff
 
     def get_submodule_names(self, module_name: str) -> List[str]:
         """
