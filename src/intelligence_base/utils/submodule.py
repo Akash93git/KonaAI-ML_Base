@@ -191,19 +191,8 @@ class Submodule(BaseModel):
             Status.NOT_FOUND("Instance not found", instance_id=self.instance_id)
             return None
 
-        dff = instance.settings.projectdb.download_table_or_query(query=udm_table_query)
-        if dff is None or len(dff) == 0:
-            Status.FAILED(
-                "Submodule UDM table name not found",
-                module=self.module,
-                submodule=self.submodule,
-            )
-            return None
-
-        # read module data
-        udm_table = dff.compute()
-
-        if udm_table is None or len(udm_table.index) == 0:
+        dff = instance.settings.projectdb.download_table_or_query(query=udm_table_query, as_pandas=True)
+        if dff is None or len(dff.index) == 0:
             Status.FAILED(
                 "Submodule UDM table name not found",
                 module=self.module,
@@ -214,7 +203,7 @@ class Submodule(BaseModel):
         udm_table_column = (
             Setup().global_constants.get("METADATA", {}).get("UDM_TABLE_COLUMN")
         )
-        full_table_name = udm_table[udm_table_column].values[0]
+        full_table_name = dff[udm_table_column].values[0]
         schema_name, table_name = (
             full_table_name.split(".", 1) if full_table_name else (None, None)
         )
@@ -255,15 +244,8 @@ class Submodule(BaseModel):
         if not instance:
             Status.NOT_FOUND("Instance not found", instance_id=self.instance_id)
             return None
-        dff = instance.settings.projectdb.download_table_or_query(query=udm_table_query)
-        if dff is None or len(dff) == 0:
-            Status.FAILED("Submodule UDM table name not found", self)
-            return None
-
-        # read module data
-        udm_table = dff.compute()
-
-        if udm_table is None or len(udm_table.index) == 0:
+        dff = instance.settings.projectdb.download_table_or_query(query=udm_table_query, as_pandas=True)
+        if dff is None or len(dff.index) == 0:
             Status.FAILED("Submodule UDM table name not found", self)
             return None
 
@@ -272,7 +254,7 @@ class Submodule(BaseModel):
             .global_constants.get("METADATA", {})
             .get("RISK_TRANSACTION_AMOUNT_COLUMN")
         )
-        return udm_table[udm_table_column].values[0]
+        return dff[udm_table_column].values[0]
     
     def get_entity_column(self) -> Optional[str]:
         """
@@ -300,9 +282,9 @@ class Submodule(BaseModel):
             return None
 
         dff = instance.settings.projectdb.download_table_or_query(
-            query=entity_column_query
+            query=entity_column_query, as_pandas=True
         )
-        if dff is None or len(dff) == 0:
+        if dff is None or len(dff.index) == 0:
             Status.FAILED(
                 "Entity column not found in Model.Patterns",
                 module=self.module,
@@ -331,18 +313,14 @@ class Submodule(BaseModel):
             return None
 
         dff = instance.settings.projectdb.download_table_or_query(
-            query=entity_column_query
+            query=entity_column_query, as_pandas=True
         )
-        if dff is None or len(dff) == 0:
-            return None
-
-        entity_data = dff.compute()
-        if entity_data is None or len(entity_data.index) == 0:
+        if dff is None or len(dff.index) == 0:
             return None
 
         return (
-            entity_data["RiskEntityType"].values[0]
-            if "RiskEntityType" in entity_data.columns
+            dff["RiskEntityType"].values[0]
+            if "RiskEntityType" in dff.columns
             else None
         )
 
