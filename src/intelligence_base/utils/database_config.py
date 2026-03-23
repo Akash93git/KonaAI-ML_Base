@@ -8,6 +8,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
+from typing import Union
 from urllib.parse import quote_plus
 
 import dask.dataframe as dd
@@ -185,19 +186,29 @@ class SQLDatabaseManager(BaseModel):
         )
 
     def download_table_or_query(
-        self, table_name: str = None, query: str = None, demo=False, chunksize=150000
-    ) -> Optional[dd.DataFrame]:
+        self,
+        table_name: str = None,
+        query: str = None,
+        demo: bool = False,
+        chunksize: int = 150000,
+        as_pandas: bool = False,
+    ) -> Optional[Union[dd.DataFrame, pd.DataFrame]]:
         """
-        Downloads data from a database table or executes a SQL query and returns the result as a Dask DataFrame.
+        Downloads data from a database table or executes a SQL query.
+
         Args:
         ----
             table_name (str, optional): Name of the database table to download. Defaults to None.
             query (str, optional): SQL query to execute. Defaults to None.
-            demo (bool, optional): If True, uses demo mode for downloading data. Defaults to False.
+            demo (bool, optional): If True, limits download to 1000 rows. Defaults to False.
             chunksize (int, optional): Number of rows per chunk to download. Defaults to 150000.
+            as_pandas (bool, optional): If True, returns a pd.DataFrame directly without chunking
+                or intermediate parquet files. Suitable for moderate-sized datasets that fit in
+                memory. Defaults to False.
 
         Returns:
-            Optional[dd.DataFrame]: A Dask DataFrame containing the downloaded data, or None if an error occurs or neither table_name nor query is provided.
+            Optional[Union[dd.DataFrame, pd.DataFrame]]: A Dask DataFrame (default) or a Pandas
+            DataFrame (when as_pandas=True), or None if an error occurs.
 
         Raises:
             Status.FAILED: If neither table_name nor query is provided.
@@ -209,7 +220,7 @@ class SQLDatabaseManager(BaseModel):
             return None
 
         try:
-            return self._download_table_or_query(demo, table_name, query, chunksize)
+            return self._download_table_or_query(demo, table_name, query, chunksize, as_pandas)
         except pyodbc.ProgrammingError as _e:
             Status.WARNING("Can not download data", self, error=_e)
         except BaseException as _e:
@@ -217,8 +228,8 @@ class SQLDatabaseManager(BaseModel):
         return None
 
     def _download_table_or_query(
-        self, demo, table_name, query, chunksize
-    ) -> Optional[dd.DataFrame]:
+        self, demo, table_name, query, chunksize, as_pandas=False
+    ) -> Optional[Union[dd.DataFrame, pd.DataFrame]]:
         # Check if connection to DB is working
         if not self.is_db_connected:
             Status.FAILED("DB not connected", self)
@@ -230,6 +241,26 @@ class SQLDatabaseManager(BaseModel):
             query = (
                 f"SELECT TOP {sample_size} * FROM {table_name}" if table_name else query
             )
+
+        # Direct pandas path — no chunking, no parquet temp files, no Dask assembly
+        if as_pandas:
+            sql = query if query else f"SELECT * FROM {table_name}"
+            if not query and table_name and not self.does_table_exist(table_name):
+                Status.FAILED(f"Table {table_name} does not exist", self)
+                return None
+            Status.INFO("Downloading data directly to pandas (no chunking)", self, query=sql)
+            df = pd.read_sql(sql, self.engine())
+            if df is None or df.empty:
+                Status.WARNING("No data downloaded", self)
+                return None
+            Status.INFO(
+                "Data downloaded (pandas)",
+                self,
+                rows=len(df),
+                columns=len(df.columns),
+                size=humanize.naturalsize(df.memory_usage(deep=True).sum()),
+            )
+            return df
 
         # Download data from database in chunks
         start_time = time.time()
@@ -290,6 +321,7 @@ class SQLDatabaseManager(BaseModel):
                         query=query,
                         demo=demo,
                         chunksize=chunksize,
+                        as_pandas=as_pandas,
                     )
 
                 start_index = total_rows + 1
